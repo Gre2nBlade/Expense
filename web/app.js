@@ -191,10 +191,12 @@ async function checkHealth() {
     await api('/api/health');
     $('#statusDot').className = 'status-dot is-ok';
     $('#statusText').textContent = 'API работает';
+    $('#statusText').classList.add('tt__text');
     document.body.dataset.api = 'ok';
   } catch {
     $('#statusDot').className = 'status-dot is-bad';
     $('#statusText').textContent = 'API недоступен';
+    $('#statusText').classList.remove('tt__text');
     document.body.dataset.api = 'bad';
   }
 }
@@ -537,7 +539,7 @@ $('#addCategoryBtn').onclick = () => {
           { value: 'income', label: 'Доход' },
         ],
       },
-      { name: 'color', label: 'Цвет', type: 'palette', value: '#87A9FF' },
+      { name: 'color', label: 'Цвет', type: 'palette', value: '#87A9FF', full: true },
     ],
     onSubmit: async (values) => {
       await api('/api/categories', {
@@ -572,7 +574,7 @@ $('#categoriesGrid').onclick = (e) => {
             { value: 'income', label: 'Доход' },
           ],
         },
-        { name: 'color', label: 'Цвет', type: 'palette', value: cat.color },
+        { name: 'color', label: 'Цвет', type: 'palette', value: cat.color, full: true },
       ],
       onSubmit: async (values) => {
         await api(`/api/categories/${id}`, {
