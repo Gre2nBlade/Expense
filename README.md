@@ -12,6 +12,34 @@
 - **База данных:** PostgreSQL 16
 - **Контейнеризация:** Docker, Docker Compose
 - **Frontend:** HTML / CSS / JavaScript
+- **API Gateway:** Nginx (целевая схема)
+- **Кэш:** Redis 7 (целевая схема)
+
+## Архитектура
+
+Проект описан по модели C4 на трёх уровнях: Context, Container и Component. Полное описание — [`architecture.md`](architecture.md), редактируемая схема — [`architecture/expense-c4.drawio`](architecture/expense-c4.drawio).
+
+Целевая схема взаимодействия:
+
+```text
+Web Client → API Gateway (Nginx) → Expense API (Java 21) → PostgreSQL 16
+                                            └→ Redis 7 (кэш отчётов)
+```
+
+![C4 Level 2 — Container](architecture/expense-c4-level2.drawio.png)
+
+| Уровень | Схема |
+|---|---|
+| C4 Level 1 — Context | [`expense-c4-level1.drawio.png`](architecture/expense-c4-level1.drawio.png) |
+| C4 Level 2 — Container | [`expense-c4-level2.drawio.png`](architecture/expense-c4-level2.drawio.png) |
+| C4 Level 3 — Component | [`expense-c4-level3.drawio.png`](architecture/expense-c4-level3.drawio.png) |
+
+- **API Gateway** — единственная внешняя точка входа: TLS, статика, маршрутизация `/api/*`, rate limiting и балансировка реплик API.
+- **Expense API** — stateless-сервис на Java 21: REST-обработчики, валидация, бизнес-логика, отчёты и расчёт налога.
+- **PostgreSQL** — источник истины: транзакции, категории, настройки.
+- **Redis** — cache-aside для сводных отчётов (TTL 300 с, инвалидация при записи); при его недоступности API работает напрямую с PostgreSQL.
+
+> Текущее состояние: в `docker-compose.yml` запущены только `api` и `db`, реализованы health-check и CRUD транзакций. Gateway, Redis, категории, настройки, отчёты и налог входят в целевую архитектуру, но ещё не реализованы — см. [`api-plan.md`](api-plan.md).
 
 ## Быстрый старт
 
@@ -139,8 +167,14 @@ expense/
 ├── postman_collection.json
 ├── README.md
 ├── api-plan.md
+├── architecture.md
 ├── git-conflict.md
 ├── project-notes.md
+├── architecture/
+│   ├── expense-c4.drawio
+│   ├── expense-c4-level1.drawio.png
+│   ├── expense-c4-level2.drawio.png
+│   └── expense-c4-level3.drawio.png
 ├── screenshots/
 │   ├── api_request.png
 │   ├── crud_check.png

@@ -268,6 +268,6 @@ Internet
 |---|---|
 | `architecture/expense-c4.drawio` | Редактируемая схема, три страницы C4 |
 | `architecture.md` | Описание архитектуры |
-| `architecture/c4-1-context.png` | Экспорт Context |
-| `architecture/c4-2-container.png` | Экспорт Container |
-| `architecture/c4-3-component.png` | Экспорт Component |
+| `architecture/expense-c4-level1.drawio.png` | Экспорт Context |
+| `architecture/expense-c4-level2.drawio.png` | Экспорт Container |
+| `architecture/expense-c4-level3.drawio.png` | Экспорт Component |
