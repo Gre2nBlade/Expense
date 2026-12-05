@@ -1,0 +1,15 @@
+# Сборка Java
+build/
+*.class
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# ОС
+Thumbs.db
+.DS_Store
+
+# Логи
+*.log

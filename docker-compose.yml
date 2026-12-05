@@ -30,8 +30,20 @@ services:
       DB_NAME: app
       DB_USER: postgres
       DB_PASSWORD: "1234"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
     ports:
       - "8080:8080"
+
+  redis:
+    image: redis:7-alpine
+    container_name: expense-redis
+    restart: always
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
 volumes:
   db_data:
