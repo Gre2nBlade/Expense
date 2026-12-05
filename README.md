@@ -4,7 +4,7 @@
 
 ## Описание
 
-Приложение помогает обычному человеку вести учёт своих финансов. Серверная часть реализована на Java и работает в связке с реляционной базой данных PostgreSQL в Docker Compose. Реализован модуль транзакций согласно плану [`api-plan.md`](api-plan.md).
+Приложение помогает обычному человеку вести учёт своих финансов. Серверная часть реализована на Java и работает в связке с реляционной базой данных PostgreSQL и кэшем Redis в Docker Compose. Реализован весь REST API согласно плану [`api-plan.md`](api-plan.md): транзакции, категории, настройки, расчёт налогов и сводные отчёты. Веб-клиент — одностраничное приложение на чистом HTML/CSS/JS.
 
 ## Стек
 
@@ -39,7 +39,7 @@ Web Client → API Gateway (Nginx) → Expense API (Java 21) → PostgreSQL 16
 - **PostgreSQL** — источник истины: транзакции, категории, настройки.
 - **Redis** — cache-aside для сводных отчётов (TTL 300 с, инвалидация при записи); при его недоступности API работает напрямую с PostgreSQL.
 
-> Текущее состояние: в `docker-compose.yml` запущены только `api` и `db`, реализованы health-check и CRUD транзакций. Gateway, Redis, категории, настройки, отчёты и налог входят в целевую архитектуру, но ещё не реализованы — см. [`api-plan.md`](api-plan.md).
+> Текущее состояние: реализованы все разделы `api-plan.md` — транзакции, категории, настройки (вкл. налоги), расчёт налогов и отчёты; веб-клиент раздаётся с `/`; Redis работает как cache-aside для отчётов (TTL 300 с). Не реализован только API Gateway (Nginx) из целевой архитектуры.
 
 ## Быстрый старт
 
@@ -122,6 +122,53 @@ curl -X PUT http://localhost:8080/api/transactions/1 \
 curl -X DELETE http://localhost:8080/api/transactions/1
 ```
 
+### 7. Категории — список и создание
+
+```bash
+curl http://localhost:8080/api/categories
+
+curl -X POST http://localhost:8080/api/categories \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Продукты",
+    "type": "expense",
+    "color": "#4CAF50"
+  }'
+```
+
+Обновление и удаление — `PUT /api/categories/{id}` и `DELETE /api/categories/{id}`.
+
+### 8. Настройки (включая налоги)
+
+```bash
+curl http://localhost:8080/api/settings
+
+curl -X PUT http://localhost:8080/api/settings \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tax_enabled": true,
+    "tax_rate": 0.13
+  }'
+```
+
+### 9. Расчёт налога за период
+
+Работает только при `tax_enabled: true`; иначе возвращает `{"enabled": false, "message": "Расчёт налогов отключён"}`.
+
+```bash
+curl "http://localhost:8080/api/taxes/calculate?from=2026-09-01&to=2026-09-30"
+```
+
+### 10. Сводка за период
+
+```bash
+curl "http://localhost:8080/api/reports/summary?from=2026-09-01&to=2026-09-30"
+```
+
+### 11. Веб-приложение
+
+Откройте `http://localhost:8080` — веб-клиент (Обзор, транзакции, категории, настройки) в тёмной теме в стиле Google AI Studio.
+
 ## Проверка персистентности данных
 
 Данные PostgreSQL сохраняются в именованном томе `db_data` (`/var/lib/postgresql/data`).  
@@ -157,7 +204,7 @@ curl http://localhost:8080/api/transactions
 | Отчёты                 | Сводка по месяцам и категориям                |
 | Налоги (опционально)   | Можно включить/выключить расчёт налога        |
 
-## Структура проекта (примерная)
+## Структура проекта
 
 ```
 expense/
@@ -186,10 +233,16 @@ expense/
 ├── api/
 │   ├── ExpenseServer.java
 │   ├── lib/
-│   │   └── postgresql-42.7.3.jar
+│   │   ├── postgresql-42.7.3.jar
+│   │   ├── jedis-5.1.5.jar
+│   │   ├── commons-pool2-2.12.0.jar
+│   │   └── slf4j-api-2.0.13.jar
 │   ├── handlers/
 │   │   ├── CategoryHandler.java
 │   │   ├── HealthHandler.java
+│   │   ├── ReportHandler.java
+│   │   ├── SettingsHandler.java
+│   │   ├── StaticHandler.java
 │   │   ├── TaxHandler.java
 │   │   └── TransactionHandler.java
 │   ├── models/
@@ -197,15 +250,19 @@ expense/
 │   │   ├── Settings.java
 │   │   └── Transaction.java
 │   ├── services/
-│   │   ├── TaxCalculator.java
-│   │   └── TransactionService.java
-│   └── storage/
-│       └── Database.java
-├── static/
-│   ├── script.js
-│   └── style.css
-└── templates/
-    └── index.html
+│   │   ├── Cache.java
+│   │   ├── ReportService.java
+│   │   └── TaxCalculator.java
+│   ├── storage/
+│   │   └── Database.java
+│   └── util/
+│       ├── Http.java
+│       ├── Json.java
+│       └── Validate.java
+└── web/
+    ├── index.html
+    ├── style.css
+    └── app.js
 ```
 
 ## Автор

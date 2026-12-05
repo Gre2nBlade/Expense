@@ -1,12 +1,12 @@
 {
   "info": {
-    "name": "Expense API - Transactions (PostgreSQL CRUD)",
-    "description": "Коллекция запросов по плану api-plan.md для проверки CRUD транзакций с PostgreSQL",
+    "name": "Expense API — полный набор (api-plan)",
+    "description": "Коллекция запросов по плану api-plan.md: транзакции, категории, настройки, налоги, отчёты, health",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "1. Healthcheck",
+      "name": "0. Healthcheck",
       "request": {
         "method": "GET",
         "header": [],
@@ -20,115 +20,290 @@
       }
     },
     {
-      "name": "2. Create Transaction (Расход: Обед)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+      "name": "1. Транзакции",
+      "item": [
+        {
+          "name": "Список с фильтрами (тип, категория, период)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/transactions?type=expense&from=2026-09-01&to=2026-09-30&limit=50&offset=0",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "transactions"],
+              "query": [
+                { "key": "type", "value": "expense" },
+                { "key": "from", "value": "2026-09-01" },
+                { "key": "to", "value": "2026-09-30" },
+                { "key": "limit", "value": "50" },
+                { "key": "offset", "value": "0" }
+              ]
+            }
           }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"type\": \"expense\",\n  \"amount\": 1500.00,\n  \"category_id\": 3,\n  \"date\": \"2026-09-15\",\n  \"comment\": \"Обед\"\n}"
         },
-        "url": {
-          "raw": "http://localhost:8080/api/transactions",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8080",
-          "path": ["api", "transactions"]
-        }
-      }
-    },
-    {
-      "name": "3. Create Transaction (Доход: Зарплата)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+        {
+          "name": "Создать (Расход: Обед)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"expense\",\n  \"amount\": 1500.00,\n  \"category_id\": 3,\n  \"date\": \"2026-09-15\",\n  \"comment\": \"Обед\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/transactions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "transactions"]
+            }
           }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"type\": \"income\",\n  \"amount\": 85000.00,\n  \"category_id\": 1,\n  \"date\": \"2026-09-01\",\n  \"comment\": \"Зарплата\"\n}"
         },
-        "url": {
-          "raw": "http://localhost:8080/api/transactions",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8080",
-          "path": ["api", "transactions"]
-        }
-      }
-    },
-    {
-      "name": "4. List All Transactions",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:8080/api/transactions",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8080",
-          "path": ["api", "transactions"]
-        }
-      }
-    },
-    {
-      "name": "5. Get Transaction by ID",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:8080/api/transactions/1",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8080",
-          "path": ["api", "transactions", "1"]
-        }
-      }
-    },
-    {
-      "name": "6. Update Transaction by ID",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+        {
+          "name": "Создать (Доход: Зарплата)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"income\",\n  \"amount\": 85000.00,\n  \"category_id\": 1,\n  \"date\": \"2026-09-01\",\n  \"comment\": \"Зарплата\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/transactions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "transactions"]
+            }
           }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"type\": \"expense\",\n  \"amount\": 1650.00,\n  \"category_id\": 3,\n  \"date\": \"2026-09-15\",\n  \"comment\": \"Бизнес-ланч\"\n}"
         },
-        "url": {
-          "raw": "http://localhost:8080/api/transactions/1",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8080",
-          "path": ["api", "transactions", "1"]
+        {
+          "name": "Список всех",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/transactions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "transactions"]
+            }
+          }
+        },
+        {
+          "name": "Получить по ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/transactions/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "transactions", "1"]
+            }
+          }
+        },
+        {
+          "name": "Обновить по ID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"expense\",\n  \"amount\": 1650.00,\n  \"category_id\": 3,\n  \"date\": \"2026-09-15\",\n  \"comment\": \"Бизнес-ланч\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/transactions/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "transactions", "1"]
+            }
+          }
+        },
+        {
+          "name": "Удалить по ID",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/transactions/2",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "transactions", "2"]
+            }
+          }
         }
-      }
+      ]
     },
     {
-      "name": "7. Delete Transaction by ID",
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:8080/api/transactions/2",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8080",
-          "path": ["api", "transactions", "2"]
+      "name": "2. Категории",
+      "item": [
+        {
+          "name": "Список",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/categories",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "categories"]
+            }
+          }
+        },
+        {
+          "name": "Создать (Продукты)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Продукты\",\n  \"type\": \"expense\",\n  \"color\": \"#4CAF50\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/categories",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "categories"]
+            }
+          }
+        },
+        {
+          "name": "Обновить по ID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Продукты и кафе\",\n  \"color\": \"#87A9FF\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/categories/3",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "categories", "3"]
+            }
+          }
+        },
+        {
+          "name": "Удалить по ID",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/categories/4",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "categories", "4"]
+            }
+          }
         }
-      }
+      ]
+    },
+    {
+      "name": "3. Настройки",
+      "item": [
+        {
+          "name": "Получить",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/settings",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "settings"]
+            }
+          }
+        },
+        {
+          "name": "Обновить (включить налог 13%)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tax_enabled\": true,\n  \"tax_rate\": 0.13\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/settings",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "settings"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Налоги",
+      "item": [
+        {
+          "name": "Рассчитать за период",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/taxes/calculate?from=2026-09-01&to=2026-09-30",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "taxes", "calculate"],
+              "query": [
+                { "key": "from", "value": "2026-09-01" },
+                { "key": "to", "value": "2026-09-30" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Отчёты",
+      "item": [
+        {
+          "name": "Сводка за период",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/reports/summary?from=2026-09-01&to=2026-09-30",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "reports", "summary"],
+              "query": [
+                { "key": "from", "value": "2026-09-01" },
+                { "key": "to", "value": "2026-09-30" }
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }
